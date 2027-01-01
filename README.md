@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Español en 15 minutos
 
-## Getting Started
+פלטפורמה ללימוד ספרדית עצמאית - שיעורים יומיים קצרים (10-15 דקות) בשיטה דדוקטיבית
+(בהשראת Language Transfer / Thinking Method), עם תרגול שיחה חופשי מול LLM לאחר שלומדים
+את החומר הבסיסי.
 
-First, run the development server:
+## מה יש כאן
+
+- **מנוע שיעורים** (`src/components/LessonEngine.tsx`) - מציג שיעור לפי חלקים, עם הסברים
+  והיגיון דדוקטיבי ("תנחש את הכלל לפני שנגלה לך אותו"), ותרגילים מסוגים שונים: רב-ברירה,
+  השלמת משפט, תרגיל חשיבה (deduce), ותרגיל production חופשי.
+- **8 שיעורי פתיחה** (`src/lib/lessons/lesson01.ts` עד `lesson08.ts`) - מקוגניטים והגייה,
+  דרך ser/estar, שלילה ושאלות, פעלים סדירים וחריגים, מגדר והתאמה, ועד שיעור אינטגרציה
+  עם שיחת היכרות מלאה.
+- **מעקב התקדמות** (`src/lib/progress.ts`) - נשמר ב-localStorage בדפדפן: שיעורים שהושלמו,
+  רצף ימים (streak), ציוני תרגילים.
+- **תרגול שיחה עם AI** (`src/components/ChatWindow.tsx` + `src/app/api/chat/route.ts`) -
+  צ'אט עם מודל שפה (Anthropic Claude או OpenAI GPT, לבחירתך) שמוגבל לאוצר המילים
+  והדקדוק שכבר למדת, עם תיקונים עדינים ותרגום לאנגלית בסוגריים.
+
+## הרצה מקומית
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+האפליקציה תרוץ בכתובת http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## הגדרת ה-AI לתרגול שיחה
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+כדי שתרגול השיחה יעבוד, תצטרך מפתח API משלך:
 
-## Learn More
+- **Anthropic (Claude)**: קבל מפתח ב-https://console.anthropic.com/settings/keys
+- **OpenAI (GPT)**: קבל מפתח ב-https://platform.openai.com/api-keys
 
-To learn more about Next.js, take a look at the following resources:
+בעמוד `/chat`, לחץ על "הגדרות API", בחר ספק, והדבק את המפתח. המפתח נשמר רק
+ב-localStorage של הדפדפן שלך ונשלח ישירות מה-backend של האפליקציה (route.ts)
+לספק שבחרת - הוא לא נשמר בשום מקום אחר ולא חשוף ל-frontend של שום אתר אחר.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**שים לב**: שיחה עם LLM עולה כסף לפי שימוש (usage-based), לפי תעריפי הספק שבחרת.
+המודלים שנבחרו כברירת מחדל (`claude-3-5-haiku` / `gpt-4o-mini`) הם מהזולים שיש.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## מבנה הפרויקט
 
-## Deploy on Vercel
+```
+src/
+  app/
+    page.tsx                 - דף הבית / דשבורד
+    lessons/[lessonId]/      - עמוד שיעור בודד
+    chat/                    - עמוד תרגול שיחה
+    api/chat/route.ts        - ה-backend שקורא ל-LLM
+  components/
+    Dashboard.tsx            - דשבורד עם רצף, התקדמות, רשימת שיעורים
+    LessonEngine.tsx          - מציג שיעור ומנהל את הזרימה בין חלקים
+    ExerciseCard.tsx          - רינדור של כל סוגי התרגילים
+    ChatWindow.tsx            - ממשק הצ'אט + מודל הגדרות API
+  lib/
+    types.ts                 - כל הטיפוסים (Lesson, Exercise, Progress...)
+    lessons/                 - תוכן 8 השיעורים + aggregator
+    progress.ts               - לוגיקת localStorage להתקדמות ורצף ימים
+    chatTypes.ts              - טיפוסים לצ'אט
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## להרחבה עתידית (רעיונות)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- להוסיף עוד שיעורים (פשוט ליצור `lesson09.ts` וכו' ולהוסיף ל-`lessons/index.ts`)
+- backend אמיתי / חשבון משתמש, כדי שההתקדמות תעבור בין מכשירים (כרגע רק localStorage)
+- ספיישד-ריפיטישן (spaced repetition) על אוצר המילים שכבר נלמד
+- הקלטת הגייה ובדיקה מול speech-to-text

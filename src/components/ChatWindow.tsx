@@ -1,0 +1,228 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ChatMessage, ChatSettings, CHAT_SETTINGS_STORAGE_KEY, LlmProvider } from "@/lib/chatTypes";
+import { loadProgress } from "@/lib/progress";
+import { getUnlockedConceptsUpTo, lessons } from "@/lib/lessons";
+
+function loadSettings(): ChatSettings | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(CHAT_SETTINGS_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as ChatSettings) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSettings(settings: ChatSettings) {
+  window.localStorage.setItem(CHAT_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+}
+
+export function ChatWindow() {
+  const [settings, setSettings] = useState<ChatSettings | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Read from localStorage only after mount (client-only data, avoids SSR hydration mismatch).
+    const s = loadSettings();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSettings(s);
+    if (!s?.apiKey) setShowSettings(true);
+  }, []);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
+  const progress = loadProgress();
+  const completedOrders = lessons
+    .filter((l) => progress.completedLessons[l.id])
+    .map((l) => l.order);
+  const maxOrder = completedOrders.length > 0 ? Math.max(...completedOrders) : 0;
+  const unlockedConcepts =
+    maxOrder > 0
+      ? getUnlockedConceptsUpTo(maxOrder)
+      : ["absolute beginner - no grammar unlocked yet, keep it extremely simple"];
+
+  async function sendMessage() {
+    if (!input.trim() || !settings?.apiKey || loading) return;
+    const userMsg: ChatMessage = { role: "user", content: input.trim() };
+    const newMessages = [...messages, userMsg];
+    setMessages(newMessages);
+    setInput("");
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          provider: settings.provider,
+          apiKey: settings.apiKey,
+          messages: newMessages,
+          unlockedConcepts,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "שגיאה בשרת");
+      setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "משהו השתבש");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto py-6 px-4 flex flex-col h-[calc(100vh-2rem)]">
+      <header className="flex items-center justify-between mb-4">
+        <div>
+          <Link href="/" className="text-sm text-slate-400 hover:text-slate-700">
+            ← חזרה
+          </Link>
+          <h1 className="text-xl font-bold text-slate-900">תרגול שיחה בספרדית</h1>
+          <p className="text-xs text-slate-500">
+            {maxOrder > 0
+              ? `משתמש באוצר המילים עד שיעור ${maxOrder}`
+              : "עדיין לא השלמת שיעורים - השיחה תהיה בסיסית מאוד"}
+          </p>
+        </div>
+        <button
+          onClick={() => setShowSettings(true)}
+          className="text-sm text-slate-500 hover:text-slate-800 underline"
+        >
+          הגדרות API
+        </button>
+      </header>
+
+      <div className="flex-1 overflow-y-auto rounded-xl border border-slate-100 bg-white p-4 space-y-3 mb-4">
+        {messages.length === 0 && (
+          <p className="text-slate-400 text-sm text-center py-10">
+            כתוב הודעה ראשונה כדי להתחיל - נסה &ldquo;¡Hola!&rdquo;
+          </p>
+        )}
+        {messages.map((m, i) => (
+          <div
+            key={i}
+            className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${
+              m.role === "user"
+                ? "ml-auto bg-slate-800 text-white"
+                : "mr-auto bg-slate-100 text-slate-800"
+            }`}
+            dir="auto"
+          >
+            {m.content}
+          </div>
+        ))}
+        {loading && (
+          <div className="mr-auto bg-slate-100 text-slate-400 rounded-2xl px-4 py-2 text-sm">
+            כותב...
+          </div>
+        )}
+        {error && (
+          <div className="mx-auto bg-rose-50 text-rose-700 rounded-xl px-4 py-2 text-sm">
+            {error}
+          </div>
+        )}
+        <div ref={bottomRef} />
+      </div>
+
+      <div className="flex gap-2">
+        <input
+          dir="auto"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+          placeholder={settings?.apiKey ? "כתוב בספרדית (או בעברית/אנגלית)..." : "קודם הגדר API key למעלה"}
+          disabled={!settings?.apiKey}
+          className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm disabled:opacity-50"
+        />
+        <button
+          onClick={sendMessage}
+          disabled={!settings?.apiKey || loading}
+          className="rounded-lg bg-slate-800 text-white px-5 py-2.5 text-sm font-medium hover:bg-slate-700 disabled:opacity-50"
+        >
+          שלח
+        </button>
+      </div>
+
+      {showSettings && (
+        <SettingsModal
+          current={settings}
+          onClose={() => setShowSettings(false)}
+          onSave={(s) => {
+            saveSettings(s);
+            setSettings(s);
+            setShowSettings(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function SettingsModal({
+  current,
+  onClose,
+  onSave,
+}: {
+  current: ChatSettings | null;
+  onClose: () => void;
+  onSave: (s: ChatSettings) => void;
+}) {
+  const [provider, setProvider] = useState<LlmProvider>(current?.provider ?? "anthropic");
+  const [apiKey, setApiKey] = useState(current?.apiKey ?? "");
+
+  return (
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-2xl p-6 max-w-md w-full">
+        <h2 className="text-lg font-bold text-slate-900 mb-1">הגדרות AI</h2>
+        <p className="text-sm text-slate-500 mb-4">
+          המפתח (API key) נשמר רק בדפדפן שלך (localStorage) ונשלח ישירות לספק שבחרת דרך ה-backend
+          של האפליקציה. הוא לא נשמר בשום מקום אחר.
+        </p>
+
+        <label className="block text-sm font-medium text-slate-700 mb-1">ספק</label>
+        <select
+          value={provider}
+          onChange={(e) => setProvider(e.target.value as LlmProvider)}
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mb-4"
+        >
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai">OpenAI (GPT)</option>
+        </select>
+
+        <label className="block text-sm font-medium text-slate-700 mb-1">API Key</label>
+        <input
+          dir="ltr"
+          type="password"
+          value={apiKey}
+          onChange={(e) => setApiKey(e.target.value)}
+          placeholder={provider === "anthropic" ? "sk-ant-..." : "sk-..."}
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mb-6"
+        />
+
+        <div className="flex justify-end gap-2">
+          <button onClick={onClose} className="text-sm text-slate-500 px-4 py-2">
+            ביטול
+          </button>
+          <button
+            onClick={() => onSave({ provider, apiKey })}
+            disabled={!apiKey.trim()}
+            className="rounded-lg bg-slate-800 text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
+          >
+            שמור
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
