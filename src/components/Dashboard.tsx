@@ -20,7 +20,7 @@ export function Dashboard() {
   }, []);
 
   if (!progress) {
-    return <div className="max-w-2xl mx-auto py-16 text-center text-slate-400">{t.loading}</div>;
+    return <div className="max-w-2xl mx-auto py-16 text-center text-slate-500">{t.loading}</div>;
   }
 
   const completedCount = Object.keys(progress.completedLessons).length;
@@ -31,8 +31,8 @@ export function Dashboard() {
     <div className="max-w-2xl mx-auto py-10 px-4">
       <header className="flex items-start justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 mb-1">{t.greeting}</h1>
-          <p className="text-slate-500">{t.tagline}</p>
+          <h1 className="text-3xl font-bold text-slate-50 mb-1">{t.greeting}</h1>
+          <p className="text-slate-400">{t.tagline}</p>
         </div>
         <LocaleToggle />
       </header>
@@ -46,19 +46,19 @@ export function Dashboard() {
       {!allDone ? (
         <Link
           href={`/lessons/${nextLesson.id}`}
-          className="block rounded-2xl bg-slate-900 text-white p-6 mb-8 hover:bg-slate-800 transition"
+          className="block rounded-2xl bg-slate-900 border border-slate-800 text-slate-50 p-6 mb-8 hover:bg-slate-800 transition"
         >
-          <p className="text-slate-300 text-sm mb-1">
+          <p className="text-slate-400 text-sm mb-1">
             {completedCount === 0 ? t.startHere : t.nextLesson}
           </p>
           <p className="text-xl font-bold mb-1">{nextLesson.title[locale]}</p>
           <p className="text-slate-400 text-sm mb-3">{nextLesson.goal[locale]}</p>
-          <span className="inline-block rounded-lg bg-white text-slate-900 px-4 py-2 text-sm font-medium">
+          <span className="inline-block rounded-lg bg-slate-50 text-slate-900 px-4 py-2 text-sm font-medium">
             {t.startLesson} ({nextLesson.estimatedMinutes} {t.minutesShort}) →
           </span>
         </Link>
       ) : (
-        <div className="rounded-2xl bg-emerald-600 text-white p-6 mb-8">
+        <div className="rounded-2xl bg-emerald-700 text-white p-6 mb-8">
           <p className="text-xl font-bold mb-1">{t.allDoneTitle}</p>
           <p className="text-emerald-50 text-sm mb-3">{t.allDoneBody}</p>
           <Link
@@ -70,7 +70,7 @@ export function Dashboard() {
         </div>
       )}
 
-      <h2 className="text-lg font-semibold text-slate-800 mb-3">{t.allLessons}</h2>
+      <h2 className="text-lg font-semibold text-slate-200 mb-3">{t.allLessons}</h2>
       <div className="space-y-2">
         {lessons.map((l) => {
           const isDone = !!progress.completedLessons[l.id];
@@ -81,14 +81,14 @@ export function Dashboard() {
               href={`/lessons/${l.id}`}
               className={`flex items-center justify-between rounded-xl border p-4 transition ${
                 isDone
-                  ? "border-emerald-200 bg-emerald-50"
+                  ? "border-emerald-900 bg-emerald-950/40"
                   : isNext
-                  ? "border-slate-300 bg-white shadow-sm"
-                  : "border-slate-100 bg-white opacity-70"
+                  ? "border-slate-700 bg-slate-900"
+                  : "border-slate-800 bg-slate-900/50 opacity-60"
               }`}
             >
               <div>
-                <p className="font-medium text-slate-800">
+                <p className="font-medium text-slate-100">
                   {l.order}. {l.title[locale]}
                 </p>
               </div>
@@ -99,7 +99,7 @@ export function Dashboard() {
       </div>
 
       <div className="mt-8 text-center">
-        <Link href="/chat" className="text-sm text-slate-500 underline hover:text-slate-800">
+        <Link href="/chat" className="text-sm text-slate-400 underline hover:text-slate-100">
           {t.freeChatLink}
         </Link>
       </div>
@@ -109,9 +109,9 @@ export function Dashboard() {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-slate-100 bg-white p-3 text-center shadow-sm">
-      <p className="text-lg font-bold text-slate-900">{value}</p>
-      <p className="text-xs text-slate-500">{label}</p>
+    <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-center">
+      <p className="text-lg font-bold text-slate-50">{value}</p>
+      <p className="text-xs text-slate-400">{label}</p>
     </div>
   );
 }

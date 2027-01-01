@@ -1,22 +1,19 @@
 @import "tailwindcss";
 
+/*
+ * Deliberate dark theme - no longer follows the OS/browser prefers-color-scheme.
+ * (The previous create-next-app boilerplate auto-switched based on OS preference,
+ * which silently broke text contrast on some screens - e.g. dark text inherited
+ * onto a dark background. Explicit colors on every element avoid that entirely.)
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #020617; /* slate-950 */
+  --foreground: #f8fafc; /* slate-50 */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

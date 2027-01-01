@@ -90,11 +90,11 @@ export function ChatWindow() {
     <div className="max-w-2xl mx-auto py-6 px-4 flex flex-col h-[calc(100vh-2rem)]">
       <header className="flex items-center justify-between mb-4">
         <div>
-          <Link href="/" className="text-sm text-slate-400 hover:text-slate-700">
+          <Link href="/" className="text-sm text-slate-500 hover:text-slate-200">
             {t.back}
           </Link>
-          <h1 className="text-xl font-bold text-slate-900">{t.chatTitle}</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-xl font-bold text-slate-50">{t.chatTitle}</h1>
+          <p className="text-xs text-slate-400">
             {maxOrder > 0 ? t.chatSubtitleWithProgress(maxOrder) : t.chatSubtitleNoProgress}
           </p>
         </div>
@@ -102,24 +102,24 @@ export function ChatWindow() {
           <LocaleToggle />
           <button
             onClick={() => setShowSettings(true)}
-            className="text-sm text-slate-500 hover:text-slate-800 underline whitespace-nowrap"
+            className="text-sm text-slate-400 hover:text-slate-100 underline whitespace-nowrap"
           >
             {t.apiSettings}
           </button>
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto rounded-xl border border-slate-100 bg-white p-4 space-y-3 mb-4">
+      <div className="flex-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-3 mb-4">
         {messages.length === 0 && (
-          <p className="text-slate-400 text-sm text-center py-10">{t.emptyChatHint}</p>
+          <p className="text-slate-500 text-sm text-center py-10">{t.emptyChatHint}</p>
         )}
         {messages.map((m, i) => (
           <div
             key={i}
             className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${
               m.role === "user"
-                ? "ml-auto bg-slate-800 text-white"
-                : "mr-auto bg-slate-100 text-slate-800"
+                ? "ml-auto bg-slate-50 text-slate-900"
+                : "mr-auto bg-slate-800 text-slate-100"
             }`}
             dir="auto"
           >
@@ -127,12 +127,12 @@ export function ChatWindow() {
           </div>
         ))}
         {loading && (
-          <div className="mr-auto bg-slate-100 text-slate-400 rounded-2xl px-4 py-2 text-sm">
+          <div className="mr-auto bg-slate-800 text-slate-400 rounded-2xl px-4 py-2 text-sm">
             {t.writing}
           </div>
         )}
         {error && (
-          <div className="mx-auto bg-rose-50 text-rose-700 rounded-xl px-4 py-2 text-sm">
+          <div className="mx-auto bg-rose-950/40 text-rose-300 rounded-xl px-4 py-2 text-sm">
             {error}
           </div>
         )}
@@ -147,12 +147,12 @@ export function ChatWindow() {
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}
           placeholder={settings?.apiKey ? t.chatPlaceholderReady : t.chatPlaceholderNoKey}
           disabled={!settings?.apiKey}
-          className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm disabled:opacity-50"
+          className="flex-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-100 px-4 py-2.5 text-sm placeholder:text-slate-600 disabled:opacity-50"
         />
         <button
           onClick={sendMessage}
           disabled={!settings?.apiKey || loading}
-          className="rounded-lg bg-slate-800 text-white px-5 py-2.5 text-sm font-medium hover:bg-slate-700 disabled:opacity-50"
+          className="rounded-lg bg-slate-50 text-slate-900 px-5 py-2.5 text-sm font-medium hover:bg-slate-200 disabled:opacity-50"
         >
           {t.send}
         </button>
@@ -187,39 +187,39 @@ function SettingsModal({
   const [apiKey, setApiKey] = useState(current?.apiKey ?? "");
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl p-6 max-w-md w-full">
-        <h2 className="text-lg font-bold text-slate-900 mb-1">{t.aiSettingsTitle}</h2>
-        <p className="text-sm text-slate-500 mb-4">{t.aiSettingsBody}</p>
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full">
+        <h2 className="text-lg font-bold text-slate-50 mb-1">{t.aiSettingsTitle}</h2>
+        <p className="text-sm text-slate-400 mb-4">{t.aiSettingsBody}</p>
 
-        <label className="block text-sm font-medium text-slate-700 mb-1">{t.provider}</label>
+        <label className="block text-sm font-medium text-slate-300 mb-1">{t.provider}</label>
         <select
           value={provider}
           onChange={(e) => setProvider(e.target.value as LlmProvider)}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mb-4"
+          className="w-full rounded-lg border border-slate-700 bg-slate-950 text-slate-100 px-3 py-2 text-sm mb-4"
         >
           <option value="anthropic">Anthropic (Claude)</option>
           <option value="openai">OpenAI (GPT)</option>
         </select>
 
-        <label className="block text-sm font-medium text-slate-700 mb-1">{t.apiKey}</label>
+        <label className="block text-sm font-medium text-slate-300 mb-1">{t.apiKey}</label>
         <input
           dir="ltr"
           type="password"
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
           placeholder={provider === "anthropic" ? "sk-ant-..." : "sk-..."}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mb-6"
+          className="w-full rounded-lg border border-slate-700 bg-slate-950 text-slate-100 px-3 py-2 text-sm mb-6 placeholder:text-slate-600"
         />
 
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="text-sm text-slate-500 px-4 py-2">
+          <button onClick={onClose} className="text-sm text-slate-400 px-4 py-2 hover:text-slate-100">
             {t.cancel}
           </button>
           <button
             onClick={() => onSave({ provider, apiKey })}
             disabled={!apiKey.trim()}
-            className="rounded-lg bg-slate-800 text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
+            className="rounded-lg bg-slate-50 text-slate-900 px-4 py-2 text-sm font-medium hover:bg-slate-200 disabled:opacity-50"
           >
             {t.save}
           </button>

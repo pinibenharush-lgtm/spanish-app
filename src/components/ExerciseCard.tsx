@@ -30,19 +30,19 @@ export function ExerciseCard({
 
   if (exercise.type === "deduce") {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 my-3">
-        <p className="font-medium text-amber-900 mb-2 whitespace-pre-line">
+      <div className="rounded-xl border border-amber-900/60 bg-amber-950/30 p-4 my-3">
+        <p className="font-medium text-amber-200 mb-2 whitespace-pre-line">
           🤔 {exercise.prompt[locale]}
         </p>
         {!revealed ? (
           <button
             onClick={() => setRevealed(true)}
-            className="text-sm font-medium text-amber-700 underline hover:text-amber-900"
+            className="text-sm font-medium text-amber-400 underline hover:text-amber-200"
           >
             {t.thinkAboutIt}
           </button>
         ) : (
-          <p className="text-sm text-amber-800 bg-white/60 rounded-lg p-3 mt-2 whitespace-pre-line">
+          <p className="text-sm text-amber-100 bg-black/20 rounded-lg p-3 mt-2 whitespace-pre-line">
             {exercise.reveal[locale]}
           </p>
         )}
@@ -53,15 +53,15 @@ export function ExerciseCard({
   if (exercise.type === "multiple-choice") {
     const isCorrect = selected === exercise.correctIndex;
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-4 my-3 shadow-sm">
-        <p className="font-medium text-slate-800 mb-3">{exercise.prompt[locale]}</p>
+      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 my-3">
+        <p className="font-medium text-slate-100 mb-3">{exercise.prompt[locale]}</p>
         <div className="flex flex-col gap-2">
           {exercise.options.map((opt, i) => {
             const isSelected = selected === i;
-            let style = "border-slate-200 hover:border-slate-400";
+            let style = "border-slate-700 hover:border-slate-500 text-slate-200";
             if (selected !== null) {
-              if (i === exercise.correctIndex) style = "border-emerald-500 bg-emerald-50";
-              else if (isSelected) style = "border-rose-400 bg-rose-50";
+              if (i === exercise.correctIndex) style = "border-emerald-600 bg-emerald-950/40 text-emerald-200";
+              else if (isSelected) style = "border-rose-600 bg-rose-950/40 text-rose-200";
             }
             return (
               <button
@@ -82,7 +82,7 @@ export function ExerciseCard({
         {selected !== null && (
           <p
             className={`text-sm mt-3 rounded-lg p-3 ${
-              isCorrect ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"
+              isCorrect ? "bg-emerald-950/40 text-emerald-200" : "bg-amber-950/40 text-amber-200"
             }`}
           >
             {exercise.explanation[locale]}
@@ -104,15 +104,15 @@ export function ExerciseCard({
       (a) => normalize(a) === normalize(textAnswer)
     );
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-4 my-3 shadow-sm">
-        <p className="font-medium text-slate-800 mb-3" dir="ltr">
+      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 my-3">
+        <p className="font-medium text-slate-100 mb-3" dir="ltr">
           {exercise.sentenceParts[0]}
-          <span className="inline-block border-b-2 border-slate-400 mx-1 min-w-[4rem] text-center">
+          <span className="inline-block border-b-2 border-slate-500 mx-1 min-w-[4rem] text-center">
             {submittedText ? textAnswer || "…" : "____"}
           </span>
           {exercise.sentenceParts[1]}
         </p>
-        <p className="text-sm text-slate-600 mb-2">{exercise.prompt[locale]}</p>
+        <p className="text-sm text-slate-400 mb-2">{exercise.prompt[locale]}</p>
         {!submittedText ? (
           <div className="flex gap-2">
             <input
@@ -121,11 +121,11 @@ export function ExerciseCard({
               onChange={(e) => setTextAnswer(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && check()}
               placeholder={exercise.hint?.[locale] ?? "..."}
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="flex-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-100 px-3 py-2 text-sm placeholder:text-slate-600"
             />
             <button
               onClick={check}
-              className="rounded-lg bg-slate-800 text-white px-4 py-2 text-sm font-medium hover:bg-slate-700"
+              className="rounded-lg bg-slate-50 text-slate-900 px-4 py-2 text-sm font-medium hover:bg-slate-200"
             >
               {t.check}
             </button>
@@ -133,7 +133,7 @@ export function ExerciseCard({
         ) : (
           <p
             className={`text-sm rounded-lg p-3 ${
-              isCorrect ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"
+              isCorrect ? "bg-emerald-950/40 text-emerald-200" : "bg-amber-950/40 text-amber-200"
             }`}
           >
             {exercise.explanation[locale]}
@@ -145,8 +145,8 @@ export function ExerciseCard({
 
   // production
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 my-3 shadow-sm">
-      <p className="font-medium text-slate-800 mb-3">{exercise.prompt[locale]}</p>
+    <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 my-3">
+      <p className="font-medium text-slate-100 mb-3">{exercise.prompt[locale]}</p>
       {!productionSubmitted ? (
         <div className="flex flex-col gap-2">
           <textarea
@@ -154,7 +154,7 @@ export function ExerciseCard({
             value={productionText}
             onChange={(e) => setProductionText(e.target.value)}
             rows={3}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-700 bg-slate-950 text-slate-100 px-3 py-2 text-sm placeholder:text-slate-600"
             placeholder="Escribe aquí..."
           />
           <button
@@ -162,22 +162,22 @@ export function ExerciseCard({
               setProductionSubmitted(true);
               onGraded?.(true); // production exercises are self-assessed, not auto-graded
             }}
-            className="self-start rounded-lg bg-slate-800 text-white px-4 py-2 text-sm font-medium hover:bg-slate-700"
+            className="self-start rounded-lg bg-slate-50 text-slate-900 px-4 py-2 text-sm font-medium hover:bg-slate-200"
           >
             {t.finishedWriteIt}
           </button>
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600" dir="ltr">
-            <span className="font-medium text-slate-800">{t.yourAnswer} </span>
+          <div className="rounded-lg bg-slate-950 border border-slate-800 p-3 text-sm text-slate-300" dir="ltr">
+            <span className="font-medium text-slate-100">{t.yourAnswer} </span>
             {productionText || "(—)"}
           </div>
-          <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" dir="ltr">
+          <div className="rounded-lg bg-emerald-950/40 p-3 text-sm text-emerald-200" dir="ltr">
             <span className="font-medium">{t.example} </span>
             {exercise.sampleAnswers.join(" / ")}
           </div>
-          <ul className="text-sm text-slate-600 list-disc pr-5">
+          <ul className="text-sm text-slate-400 list-disc pr-5">
             {exercise.checklistHints.map((h, i) => (
               <li key={i}>{h[locale]}</li>
             ))}

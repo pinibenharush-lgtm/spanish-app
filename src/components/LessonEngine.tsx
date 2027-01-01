@@ -45,25 +45,25 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
     return (
       <div className="max-w-xl mx-auto text-center py-16 px-4">
         <div className="text-5xl mb-4">🎉</div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.congrats}</h2>
-        <p className="text-slate-600 mb-1">
+        <h2 className="text-2xl font-bold text-slate-50 mb-2">{t.congrats}</h2>
+        <p className="text-slate-300 mb-1">
           {t.finishedLesson} &ldquo;{lesson.title[locale]}&rdquo;
         </p>
         {gradedResults.length > 0 && (
-          <p className="text-slate-500 text-sm mb-6">
+          <p className="text-slate-400 text-sm mb-6">
             {t.exerciseScore}: {score}%
           </p>
         )}
         <div className="flex gap-3 justify-center mt-6">
           <button
             onClick={() => router.push("/")}
-            className="rounded-lg bg-slate-800 text-white px-5 py-2.5 text-sm font-medium hover:bg-slate-700"
+            className="rounded-lg bg-slate-50 text-slate-900 px-5 py-2.5 text-sm font-medium hover:bg-slate-200"
           >
             {t.backHome}
           </button>
           <button
             onClick={() => router.push("/chat")}
-            className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium hover:bg-slate-50"
+            className="rounded-lg border border-slate-700 text-slate-200 px-5 py-2.5 text-sm font-medium hover:bg-slate-900"
           >
             {t.practiceWithAi}
           </button>
@@ -78,7 +78,7 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
         <LocaleToggle />
       </div>
       <div className="mb-6">
-        <div className="flex justify-between text-xs text-slate-500 mb-1">
+        <div className="flex justify-between text-xs text-slate-400 mb-1">
           <span>
             {locale === "he" ? "שיעור" : "Lesson"} {lesson.order} · {lesson.estimatedMinutes}{" "}
             {t.minutesShort}
@@ -87,9 +87,9 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
             {t.part} {sectionIndex + 1} {t.of} {lesson.sections.length}
           </span>
         </div>
-        <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+        <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
           <div
-            className="h-full bg-slate-800 transition-all"
+            className="h-full bg-emerald-500 transition-all"
             style={{
               width: `${((sectionIndex + 1) / lesson.sections.length) * 100}%`,
             }}
@@ -97,19 +97,19 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
         </div>
       </div>
 
-      <h1 className="text-2xl font-bold text-slate-900 mb-6">{lesson.title[locale]}</h1>
+      <h1 className="text-2xl font-bold text-slate-50 mb-6">{lesson.title[locale]}</h1>
 
       {sectionIndex === 0 && (
-        <div className="rounded-xl bg-slate-900 text-white p-4 mb-6">
-          <p className="text-sm text-slate-300 mb-1">{t.lessonGoalLabel}</p>
+        <div className="rounded-xl bg-slate-900 border border-slate-800 text-slate-50 p-4 mb-6">
+          <p className="text-sm text-slate-400 mb-1">{t.lessonGoalLabel}</p>
           <p className="font-medium">{lesson.goal[locale]}</p>
         </div>
       )}
 
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-3">{section.heading[locale]}</h2>
+        <h2 className="text-lg font-semibold text-slate-100 mb-3">{section.heading[locale]}</h2>
         {section.body[locale].map((p, i) => (
-          <p key={i} className="text-slate-700 leading-relaxed mb-3 whitespace-pre-line">
+          <p key={i} className="text-slate-300 leading-relaxed mb-3 whitespace-pre-line">
             {p}
           </p>
         ))}
@@ -118,18 +118,18 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
         ))}
       </div>
 
-      <div className="flex justify-between items-center mt-8 pt-4 border-t border-slate-100">
+      <div className="flex justify-between items-center mt-8 pt-4 border-t border-slate-800">
         <button
           disabled={sectionIndex === 0}
           onClick={() => setSectionIndex((i) => Math.max(0, i - 1))}
-          className="text-sm text-slate-500 disabled:opacity-0 hover:text-slate-800"
+          className="text-sm text-slate-400 disabled:opacity-0 hover:text-slate-100"
         >
           {t.prevPart}
         </button>
         {!isLastSection ? (
           <button
             onClick={() => setSectionIndex((i) => i + 1)}
-            className="rounded-lg bg-slate-800 text-white px-5 py-2.5 text-sm font-medium hover:bg-slate-700"
+            className="rounded-lg bg-slate-50 text-slate-900 px-5 py-2.5 text-sm font-medium hover:bg-slate-200"
           >
             {t.continue}
           </button>
@@ -144,7 +144,7 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
       </div>
 
       {totalExercises > 0 && (
-        <p className="text-xs text-slate-400 text-center mt-4">
+        <p className="text-xs text-slate-500 text-center mt-4">
           {gradedResults.length} / {totalExercises} {t.exercisesAnswered}
         </p>
       )}
