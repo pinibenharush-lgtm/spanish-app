@@ -5,8 +5,12 @@ import Link from "next/link";
 import { lessons } from "@/lib/lessons";
 import { loadProgress } from "@/lib/progress";
 import { ProgressState } from "@/lib/types";
+import { useLocale, useT } from "@/lib/i18n";
+import { LocaleToggle } from "./LocaleToggle";
 
 export function Dashboard() {
+  const { locale } = useLocale();
+  const t = useT();
   const [progress, setProgress] = useState<ProgressState | null>(null);
 
   useEffect(() => {
@@ -16,7 +20,7 @@ export function Dashboard() {
   }, []);
 
   if (!progress) {
-    return <div className="max-w-2xl mx-auto py-16 text-center text-slate-400">טוען...</div>;
+    return <div className="max-w-2xl mx-auto py-16 text-center text-slate-400">{t.loading}</div>;
   }
 
   const completedCount = Object.keys(progress.completedLessons).length;
@@ -25,15 +29,18 @@ export function Dashboard() {
 
   return (
     <div className="max-w-2xl mx-auto py-10 px-4">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 mb-1">¡Hola! 👋</h1>
-        <p className="text-slate-500">ברוך הבא לפלטפורמת הספרדית שלך - 10-15 דקות ביום.</p>
+      <header className="flex items-start justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 mb-1">{t.greeting}</h1>
+          <p className="text-slate-500">{t.tagline}</p>
+        </div>
+        <LocaleToggle />
       </header>
 
       <div className="grid grid-cols-3 gap-3 mb-8">
-        <StatCard label="רצף ימים" value={`${progress.currentStreak} 🔥`} />
-        <StatCard label="שיעורים שהושלמו" value={`${completedCount}/${lessons.length}`} />
-        <StatCard label="השיא שלך" value={`${progress.longestStreak} ימים`} />
+        <StatCard label={t.streak} value={`${progress.currentStreak} 🔥`} />
+        <StatCard label={t.completed} value={`${completedCount}/${lessons.length}`} />
+        <StatCard label={t.best} value={`${progress.longestStreak} ${t.days}`} />
       </div>
 
       {!allDone ? (
@@ -42,30 +49,28 @@ export function Dashboard() {
           className="block rounded-2xl bg-slate-900 text-white p-6 mb-8 hover:bg-slate-800 transition"
         >
           <p className="text-slate-300 text-sm mb-1">
-            {completedCount === 0 ? "בוא נתחיל" : "השיעור הבא שלך"}
+            {completedCount === 0 ? t.startHere : t.nextLesson}
           </p>
-          <p className="text-xl font-bold mb-1">{nextLesson.title}</p>
-          <p className="text-slate-400 text-sm mb-3">{nextLesson.goal}</p>
+          <p className="text-xl font-bold mb-1">{nextLesson.title[locale]}</p>
+          <p className="text-slate-400 text-sm mb-3">{nextLesson.goal[locale]}</p>
           <span className="inline-block rounded-lg bg-white text-slate-900 px-4 py-2 text-sm font-medium">
-            התחל שיעור ({nextLesson.estimatedMinutes} דק&#39;) →
+            {t.startLesson} ({nextLesson.estimatedMinutes} {t.minutesShort}) →
           </span>
         </Link>
       ) : (
         <div className="rounded-2xl bg-emerald-600 text-white p-6 mb-8">
-          <p className="text-xl font-bold mb-1">סיימת את כל השיעורים! 🎓</p>
-          <p className="text-emerald-50 text-sm mb-3">
-            עכשיו הזמן לתרגל שיחה אמיתית ולשמר את מה שלמדת.
-          </p>
+          <p className="text-xl font-bold mb-1">{t.allDoneTitle}</p>
+          <p className="text-emerald-50 text-sm mb-3">{t.allDoneBody}</p>
           <Link
             href="/chat"
             className="inline-block rounded-lg bg-white text-emerald-700 px-4 py-2 text-sm font-medium"
           >
-            עבור לתרגול שיחה →
+            {t.goToChat} →
           </Link>
         </div>
       )}
 
-      <h2 className="text-lg font-semibold text-slate-800 mb-3">כל השיעורים</h2>
+      <h2 className="text-lg font-semibold text-slate-800 mb-3">{t.allLessons}</h2>
       <div className="space-y-2">
         {lessons.map((l) => {
           const isDone = !!progress.completedLessons[l.id];
@@ -84,9 +89,8 @@ export function Dashboard() {
             >
               <div>
                 <p className="font-medium text-slate-800">
-                  {l.order}. {l.title}
+                  {l.order}. {l.title[locale]}
                 </p>
-                <p className="text-xs text-slate-500">{l.titleEn}</p>
               </div>
               <span className="text-xl">{isDone ? "✅" : isNext ? "▶️" : "🔒"}</span>
             </Link>
@@ -96,7 +100,7 @@ export function Dashboard() {
 
       <div className="mt-8 text-center">
         <Link href="/chat" className="text-sm text-slate-500 underline hover:text-slate-800">
-          תרגול שיחה חופשי עם ה-AI
+          {t.freeChatLink}
         </Link>
       </div>
     </div>

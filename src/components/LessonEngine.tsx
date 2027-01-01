@@ -5,9 +5,13 @@ import { useRouter } from "next/navigation";
 import { Lesson } from "@/lib/types";
 import { ExerciseCard } from "./ExerciseCard";
 import { recordLessonCompletion } from "@/lib/progress";
+import { useLocale, useT } from "@/lib/i18n";
+import { LocaleToggle } from "./LocaleToggle";
 
 export function LessonEngine({ lesson }: { lesson: Lesson }) {
   const router = useRouter();
+  const { locale } = useLocale();
+  const t = useT();
   const [sectionIndex, setSectionIndex] = useState(0);
   const [done, setDone] = useState(false);
   const [gradedResults, setGradedResults] = useState<boolean[]>([]);
@@ -39,25 +43,29 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
         ? Math.round((gradedResults.filter(Boolean).length / gradedResults.length) * 100)
         : 100;
     return (
-      <div className="max-w-xl mx-auto text-center py-16">
+      <div className="max-w-xl mx-auto text-center py-16 px-4">
         <div className="text-5xl mb-4">🎉</div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">כל הכבוד!</h2>
-        <p className="text-slate-600 mb-1">סיימת את השיעור &ldquo;{lesson.title}&rdquo;</p>
+        <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.congrats}</h2>
+        <p className="text-slate-600 mb-1">
+          {t.finishedLesson} &ldquo;{lesson.title[locale]}&rdquo;
+        </p>
         {gradedResults.length > 0 && (
-          <p className="text-slate-500 text-sm mb-6">ציון בתרגילים: {score}%</p>
+          <p className="text-slate-500 text-sm mb-6">
+            {t.exerciseScore}: {score}%
+          </p>
         )}
         <div className="flex gap-3 justify-center mt-6">
           <button
             onClick={() => router.push("/")}
             className="rounded-lg bg-slate-800 text-white px-5 py-2.5 text-sm font-medium hover:bg-slate-700"
           >
-            חזרה לדף הבית
+            {t.backHome}
           </button>
           <button
             onClick={() => router.push("/chat")}
             className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium hover:bg-slate-50"
           >
-            תרגל שיחה עם ה-AI
+            {t.practiceWithAi}
           </button>
         </div>
       </div>
@@ -66,13 +74,17 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
 
   return (
     <div className="max-w-2xl mx-auto py-8 px-4">
+      <div className="flex justify-end mb-2">
+        <LocaleToggle />
+      </div>
       <div className="mb-6">
         <div className="flex justify-between text-xs text-slate-500 mb-1">
           <span>
-            שיעור {lesson.order} · {lesson.estimatedMinutes} דקות
+            {locale === "he" ? "שיעור" : "Lesson"} {lesson.order} · {lesson.estimatedMinutes}{" "}
+            {t.minutesShort}
           </span>
           <span>
-            חלק {sectionIndex + 1} מתוך {lesson.sections.length}
+            {t.part} {sectionIndex + 1} {t.of} {lesson.sections.length}
           </span>
         </div>
         <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
@@ -85,20 +97,19 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
         </div>
       </div>
 
-      <h1 className="text-2xl font-bold text-slate-900 mb-1">{lesson.title}</h1>
-      <p className="text-slate-500 text-sm mb-6">{lesson.titleEn}</p>
+      <h1 className="text-2xl font-bold text-slate-900 mb-6">{lesson.title[locale]}</h1>
 
       {sectionIndex === 0 && (
         <div className="rounded-xl bg-slate-900 text-white p-4 mb-6">
-          <p className="text-sm text-slate-300 mb-1">מטרת השיעור</p>
-          <p className="font-medium">{lesson.goal}</p>
+          <p className="text-sm text-slate-300 mb-1">{t.lessonGoalLabel}</p>
+          <p className="font-medium">{lesson.goal[locale]}</p>
         </div>
       )}
 
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-3">{section.heading}</h2>
-        {section.body.map((p, i) => (
-          <p key={i} className="text-slate-700 leading-relaxed mb-3">
+        <h2 className="text-lg font-semibold text-slate-800 mb-3">{section.heading[locale]}</h2>
+        {section.body[locale].map((p, i) => (
+          <p key={i} className="text-slate-700 leading-relaxed mb-3 whitespace-pre-line">
             {p}
           </p>
         ))}
@@ -113,28 +124,28 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
           onClick={() => setSectionIndex((i) => Math.max(0, i - 1))}
           className="text-sm text-slate-500 disabled:opacity-0 hover:text-slate-800"
         >
-          ← חלק קודם
+          {t.prevPart}
         </button>
         {!isLastSection ? (
           <button
             onClick={() => setSectionIndex((i) => i + 1)}
             className="rounded-lg bg-slate-800 text-white px-5 py-2.5 text-sm font-medium hover:bg-slate-700"
           >
-            המשך
+            {t.continue}
           </button>
         ) : (
           <button
             onClick={finishLesson}
             className="rounded-lg bg-emerald-600 text-white px-5 py-2.5 text-sm font-medium hover:bg-emerald-500"
           >
-            סיים שיעור ✓
+            {t.finishLesson}
           </button>
         )}
       </div>
 
       {totalExercises > 0 && (
         <p className="text-xs text-slate-400 text-center mt-4">
-          {gradedResults.length} / {totalExercises} תרגילים נענו
+          {gradedResults.length} / {totalExercises} {t.exercisesAnswered}
         </p>
       )}
     </div>

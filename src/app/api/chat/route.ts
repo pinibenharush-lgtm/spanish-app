@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ChatMessage, LlmProvider } from "@/lib/chatTypes";
+import { Locale } from "@/lib/types";
 
 interface ChatRequestBody {
   provider: LlmProvider;
   apiKey: string;
   messages: ChatMessage[];
   unlockedConcepts: string[];
+  glossLocale?: Locale;
   model?: string;
 }
 
-function buildSystemPrompt(unlockedConcepts: string[]): string {
+function buildSystemPrompt(unlockedConcepts: string[], glossLocale: Locale): string {
+  const glossLanguage = glossLocale === "he" ? "Hebrew" : "English";
   return [
     "You are a friendly, patient Spanish conversation partner for a complete beginner (A1 level).",
     "The learner has only studied the following vocabulary and grammar so far - stay within this scope as much as possible, and gently reuse it:",
@@ -17,10 +20,12 @@ function buildSystemPrompt(unlockedConcepts: string[]): string {
     "",
     "Rules:",
     "- Write mostly in simple Spanish using short sentences (max ~10 words per sentence).",
-    "- After each Spanish sentence you write, add a short English translation in parentheses, e.g. 'Hola, ¿cómo estás? (Hi, how are you?)'.",
-    "- If the learner makes a grammar mistake, gently correct it in one short line before continuing the conversation, without being discouraging.",
+    `- After each Spanish sentence you write, add a short ${glossLanguage} translation in parentheses, e.g. 'Hola, ¿cómo estás? (${
+      glossLocale === "he" ? "שלום, מה שלומך?" : "Hi, how are you?"
+    })'.`,
+    `- If the learner makes a grammar mistake, gently correct it in one short line (in ${glossLanguage}) before continuing the conversation, without being discouraging.`,
     "- Ask simple follow-up questions to keep the conversation going, using only vocabulary/grammar from the list above when possible.",
-    "- If the learner writes in English or Hebrew, respond first with a short Spanish translation of what they said, then continue in Spanish.",
+    `- If the learner writes in ${glossLanguage}, respond first with a short Spanish translation of what they said, then continue in Spanish.`,
     "- Keep each reply short (2-4 sentences) - this is a back-and-forth conversation, not a lecture.",
   ].join("\n");
 }
@@ -78,7 +83,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { provider, apiKey, messages, unlockedConcepts, model } = body;
+  const { provider, apiKey, messages, unlockedConcepts, model, glossLocale } = body;
 
   if (!apiKey) {
     return NextResponse.json(
@@ -90,7 +95,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "No messages provided." }, { status: 400 });
   }
 
-  const system = buildSystemPrompt(unlockedConcepts ?? []);
+  const system = buildSystemPrompt(unlockedConcepts ?? [], glossLocale === "en" ? "en" : "he");
 
   try {
     let reply: string;

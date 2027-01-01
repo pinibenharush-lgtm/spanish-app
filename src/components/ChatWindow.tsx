@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ChatMessage, ChatSettings, CHAT_SETTINGS_STORAGE_KEY, LlmProvider } from "@/lib/chatTypes";
 import { loadProgress } from "@/lib/progress";
 import { getUnlockedConceptsUpTo, lessons } from "@/lib/lessons";
+import { useLocale, useT } from "@/lib/i18n";
+import { LocaleToggle } from "./LocaleToggle";
 
 function loadSettings(): ChatSettings | null {
   if (typeof window === "undefined") return null;
@@ -21,6 +23,8 @@ function saveSettings(settings: ChatSettings) {
 }
 
 export function ChatWindow() {
+  const { locale } = useLocale();
+  const t = useT();
   const [settings, setSettings] = useState<ChatSettings | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -69,13 +73,14 @@ export function ChatWindow() {
           apiKey: settings.apiKey,
           messages: newMessages,
           unlockedConcepts,
+          glossLocale: locale,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "שגיאה בשרת");
+      if (!res.ok) throw new Error(data.error || "Server error");
       setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "משהו השתבש");
+      setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -86,28 +91,27 @@ export function ChatWindow() {
       <header className="flex items-center justify-between mb-4">
         <div>
           <Link href="/" className="text-sm text-slate-400 hover:text-slate-700">
-            ← חזרה
+            {t.back}
           </Link>
-          <h1 className="text-xl font-bold text-slate-900">תרגול שיחה בספרדית</h1>
+          <h1 className="text-xl font-bold text-slate-900">{t.chatTitle}</h1>
           <p className="text-xs text-slate-500">
-            {maxOrder > 0
-              ? `משתמש באוצר המילים עד שיעור ${maxOrder}`
-              : "עדיין לא השלמת שיעורים - השיחה תהיה בסיסית מאוד"}
+            {maxOrder > 0 ? t.chatSubtitleWithProgress(maxOrder) : t.chatSubtitleNoProgress}
           </p>
         </div>
-        <button
-          onClick={() => setShowSettings(true)}
-          className="text-sm text-slate-500 hover:text-slate-800 underline"
-        >
-          הגדרות API
-        </button>
+        <div className="flex items-center gap-2">
+          <LocaleToggle />
+          <button
+            onClick={() => setShowSettings(true)}
+            className="text-sm text-slate-500 hover:text-slate-800 underline whitespace-nowrap"
+          >
+            {t.apiSettings}
+          </button>
+        </div>
       </header>
 
       <div className="flex-1 overflow-y-auto rounded-xl border border-slate-100 bg-white p-4 space-y-3 mb-4">
         {messages.length === 0 && (
-          <p className="text-slate-400 text-sm text-center py-10">
-            כתוב הודעה ראשונה כדי להתחיל - נסה &ldquo;¡Hola!&rdquo;
-          </p>
+          <p className="text-slate-400 text-sm text-center py-10">{t.emptyChatHint}</p>
         )}
         {messages.map((m, i) => (
           <div
@@ -124,7 +128,7 @@ export function ChatWindow() {
         ))}
         {loading && (
           <div className="mr-auto bg-slate-100 text-slate-400 rounded-2xl px-4 py-2 text-sm">
-            כותב...
+            {t.writing}
           </div>
         )}
         {error && (
@@ -141,7 +145,7 @@ export function ChatWindow() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          placeholder={settings?.apiKey ? "כתוב בספרדית (או בעברית/אנגלית)..." : "קודם הגדר API key למעלה"}
+          placeholder={settings?.apiKey ? t.chatPlaceholderReady : t.chatPlaceholderNoKey}
           disabled={!settings?.apiKey}
           className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm disabled:opacity-50"
         />
@@ -150,7 +154,7 @@ export function ChatWindow() {
           disabled={!settings?.apiKey || loading}
           className="rounded-lg bg-slate-800 text-white px-5 py-2.5 text-sm font-medium hover:bg-slate-700 disabled:opacity-50"
         >
-          שלח
+          {t.send}
         </button>
       </div>
 
@@ -178,19 +182,17 @@ function SettingsModal({
   onClose: () => void;
   onSave: (s: ChatSettings) => void;
 }) {
+  const t = useT();
   const [provider, setProvider] = useState<LlmProvider>(current?.provider ?? "anthropic");
   const [apiKey, setApiKey] = useState(current?.apiKey ?? "");
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-2xl p-6 max-w-md w-full">
-        <h2 className="text-lg font-bold text-slate-900 mb-1">הגדרות AI</h2>
-        <p className="text-sm text-slate-500 mb-4">
-          המפתח (API key) נשמר רק בדפדפן שלך (localStorage) ונשלח ישירות לספק שבחרת דרך ה-backend
-          של האפליקציה. הוא לא נשמר בשום מקום אחר.
-        </p>
+        <h2 className="text-lg font-bold text-slate-900 mb-1">{t.aiSettingsTitle}</h2>
+        <p className="text-sm text-slate-500 mb-4">{t.aiSettingsBody}</p>
 
-        <label className="block text-sm font-medium text-slate-700 mb-1">ספק</label>
+        <label className="block text-sm font-medium text-slate-700 mb-1">{t.provider}</label>
         <select
           value={provider}
           onChange={(e) => setProvider(e.target.value as LlmProvider)}
@@ -200,7 +202,7 @@ function SettingsModal({
           <option value="openai">OpenAI (GPT)</option>
         </select>
 
-        <label className="block text-sm font-medium text-slate-700 mb-1">API Key</label>
+        <label className="block text-sm font-medium text-slate-700 mb-1">{t.apiKey}</label>
         <input
           dir="ltr"
           type="password"
@@ -212,14 +214,14 @@ function SettingsModal({
 
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="text-sm text-slate-500 px-4 py-2">
-            ביטול
+            {t.cancel}
           </button>
           <button
             onClick={() => onSave({ provider, apiKey })}
             disabled={!apiKey.trim()}
             className="rounded-lg bg-slate-800 text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
           >
-            שמור
+            {t.save}
           </button>
         </div>
       </div>

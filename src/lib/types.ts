@@ -1,32 +1,37 @@
 // Core data types for the lesson engine, exercises, and progress tracking.
 
+export type Locale = "he" | "en";
+
+export type LocalizedText = Record<Locale, string>;
+export type LocalizedTextArray = Record<Locale, string[]>;
+
 export type ExerciseType = "multiple-choice" | "fill-blank" | "production" | "deduce";
 
 export interface MultipleChoiceExercise {
   type: "multiple-choice";
   id: string;
-  prompt: string; // e.g. "¿Cómo se dice 'I am happy' (temporary feeling)?"
-  options: string[];
+  prompt: LocalizedText; // instructional text, localized
+  options: string[]; // the Spanish answer choices themselves - not localized
   correctIndex: number;
-  explanation: string; // shown after answering, right or wrong
+  explanation: LocalizedText;
 }
 
 export interface FillBlankExercise {
   type: "fill-blank";
   id: string;
-  prompt: string; // e.g. "Yo ___ estudiante. (soy/estoy)"
-  sentenceParts: [string, string]; // text before and after the blank
-  acceptableAnswers: string[]; // lowercase, accent-insensitive compare
-  hint?: string;
-  explanation: string;
+  prompt: LocalizedText; // instructional text, localized
+  sentenceParts: [string, string]; // Spanish text before/after the blank - not localized
+  acceptableAnswers: string[]; // Spanish answers - not localized
+  hint?: LocalizedText;
+  explanation: LocalizedText;
 }
 
 export interface ProductionExercise {
   type: "production";
   id: string;
-  prompt: string; // e.g. "Write a sentence saying where you are from, using 'ser'."
-  sampleAnswers: string[]; // shown after the user submits, as a reference
-  checklistHints: string[]; // things to self-check against
+  prompt: LocalizedText;
+  sampleAnswers: string[]; // Spanish sample sentences - not localized
+  checklistHints: LocalizedText[];
 }
 
 // A "deduce" step isn't graded - it's a reasoning prompt (Thinking-Method style)
@@ -34,8 +39,8 @@ export interface ProductionExercise {
 export interface DeduceExercise {
   type: "deduce";
   id: string;
-  prompt: string;
-  reveal: string; // the explanation revealed after the learner thinks/guesses
+  prompt: LocalizedText;
+  reveal: LocalizedText;
 }
 
 export type Exercise =
@@ -46,22 +51,21 @@ export type Exercise =
 
 export interface LessonSection {
   id: string;
-  heading: string;
-  // Markdown-ish plain text paragraphs. Keep short - this is read in ~10-15 min total per lesson.
-  body: string[];
+  heading: LocalizedText;
+  body: LocalizedTextArray; // parallel arrays of paragraphs, one per locale
   exercises: Exercise[];
 }
 
 export interface Lesson {
   id: string;
   order: number;
-  title: string;
-  titleEn: string;
+  title: LocalizedText;
   estimatedMinutes: number;
-  goal: string; // one-line "by the end of this lesson you will be able to..."
+  goal: LocalizedText; // one-line "by the end of this lesson you will be able to..."
   newVocab: { es: string; en: string }[];
   sections: LessonSection[];
   // Vocabulary/grammar unlocked for the AI conversation partner, cumulative.
+  // Written in English only - consumed by the LLM system prompt, not shown to the user.
   unlocksForChat: string[];
 }
 
