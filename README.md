@@ -11,12 +11,14 @@
   השלמת משפט, תרגיל חשיבה (deduce), ותרגיל production חופשי.
 - **8 שיעורי פתיחה** (`src/lib/lessons/lesson01.ts` עד `lesson08.ts`) - מקוגניטים והגייה,
   דרך ser/estar, שלילה ושאלות, פעלים סדירים וחריגים, מגדר והתאמה, ועד שיעור אינטגרציה
-  עם שיחת היכרות מלאה.
-- **מעקב התקדמות** (`src/lib/progress.ts`) - נשמר ב-localStorage בדפדפן: שיעורים שהושלמו,
-  רצף ימים (streak), ציוני תרגילים.
+  עם שיחת היכרות מלאה. כל התוכן קיים בעברית ובאנגלית (מתחלף עם כפתור השפה בפינה).
+- **מעקב התקדמות** - כשלא מחוברים, נשמר רק ב-localStorage בדפדפן (guest mode). כשיש
+  חשבון (ראה למטה), ההתקדמות נשמרת ב-DB ונגישה מכל מכשיר.
+- **חשבונות משתמש** (`src/auth.ts`, `/login`, `/register`) - שם משתמש + סיסמה (NextAuth),
+  כך שכל אחד רואה רק את ההתקדמות שלו ואף אחד לא דורס אחר.
 - **תרגול שיחה עם AI** (`src/components/ChatWindow.tsx` + `src/app/api/chat/route.ts`) -
   צ'אט עם מודל שפה (Anthropic Claude או OpenAI GPT, לבחירתך) שמוגבל לאוצר המילים
-  והדקדוק שכבר למדת, עם תיקונים עדינים ותרגום לאנגלית בסוגריים.
+  והדקדוק שכבר למדת, עם תיקונים עדינים ותרגום בשפה שבחרת (עברית/אנגלית).
 
 ## הרצה מקומית
 
@@ -25,7 +27,34 @@ npm install
 npm run dev
 ```
 
-האפליקציה תרוץ בכתובת http://localhost:3000
+האפליקציה תרוץ בכתובת http://localhost:3000. ללא הגדרת DB (ראה למטה) האפליקציה
+עדיין עובדת במצב guest (localStorage) - חשבונות משתמש פשוט לא יעבדו עד שתחבר DB.
+
+## הגדרת חשבונות משתמש (Vercel Postgres / Neon)
+
+כדי שההרשמה/התחברות יעבדו (ב-production או מקומית), צריך Postgres מחובר:
+
+1. **ב-Vercel**: בדף הפרויקט → Storage → Create Database → Postgres (מופעל ע"י Neon).
+   זה מוסיף אוטומטית את משתני הסביבה `POSTGRES_PRISMA_URL` ו-`POSTGRES_URL_NON_POOLING`
+   לפרויקט.
+2. **AUTH_SECRET**: צור מחרוזת אקראית (לדוגמה `openssl rand -base64 32`) והוסף אותה
+   כמשתנה סביבה בשם `AUTH_SECRET` בהגדרות הפרויקט ב-Vercel (Settings → Environment
+   Variables). בלעדיה ה-sessions לא יעבדו.
+3. לאחר שהמשתנים מוגדרים, עשה **Redeploy** לפרויקט (משתני סביבה חדשים לא חלים על
+   deployment שכבר רץ).
+4. הסכמה (`prisma/schema.prisma`) נוצרת אוטומטית בזמן ה-build (`npm run build` מריץ
+   קודם `prisma generate`, אבל עדיין צריך ליצור את הטבלאות עצמן ב-DB בפעם הראשונה -
+   הדרך הכי פשוטה היא להריץ פעם אחת מקומית, עם `.env.local` שמצביע ל-DB של Vercel
+   (מעתיקים את הערכים מ-Vercel → Storage → הפרויקט שלך → `.env.local` tab):
+   ```bash
+   npx prisma db push
+   ```
+   זה יוצר את הטבלאות `User` ו-`LessonProgress` ב-DB בלי לשנות קוד.
+
+לפיתוח מקומי, אפשר גם להעתיק `.env.example` ל-`.env.local` ולמלא את הערכים משם.
+
+**הערת אבטחה**: מפתחות ה-AI (Anthropic/OpenAI) **לא** קשורים ל-Postgres הזה בכלל -
+הם תמיד נשארים רק בדפדפן שלך (localStorage), ראה בהמשך.
 
 ## הגדרת ה-AI לתרגול שיחה
 
@@ -36,7 +65,7 @@ npm run dev
 
 בעמוד `/chat`, לחץ על "הגדרות API", בחר ספק, והדבק את המפתח. המפתח נשמר רק
 ב-localStorage של הדפדפן שלך ונשלח ישירות מה-backend של האפליקציה (route.ts)
-לספק שבחרת - הוא לא נשמר בשום מקום אחר ולא חשוף ל-frontend של שום אתר אחר.
+לספק שבחרת - הוא לא נשמר בשום מקום אחר, לא ב-DB ולא חשוף ל-frontend של שום אתר אחר.
 
 **שים לב**: שיחה עם LLM עולה כסף לפי שימוש (usage-based), לפי תעריפי הספק שבחרת.
 המודלים שנבחרו כברירת מחדל (`claude-3-5-haiku` / `gpt-4o-mini`) הם מהזולים שיש.
@@ -49,22 +78,33 @@ src/
     page.tsx                 - דף הבית / דשבורד
     lessons/[lessonId]/      - עמוד שיעור בודד
     chat/                    - עמוד תרגול שיחה
+    login/, register/       - עמודי התחברות/הרשמה
     api/chat/route.ts        - ה-backend שקורא ל-LLM
+    api/auth/[...nextauth]/  - NextAuth handlers
+    api/auth/register/       - הרשמת משתמש חדש
+    api/progress/             - GET/POST התקדמות (לפי משתמש מחובר)
   components/
     Dashboard.tsx            - דשבורד עם רצף, התקדמות, רשימת שיעורים
     LessonEngine.tsx          - מציג שיעור ומנהל את הזרימה בין חלקים
     ExerciseCard.tsx          - רינדור של כל סוגי התרגילים
     ChatWindow.tsx            - ממשק הצ'אט + מודל הגדרות API
+    AuthWidget.tsx             - כפתור התחברות/התנתקות בכל עמוד
+    LocaleToggle.tsx           - כפתור מעבר עברית/אנגלית
   lib/
     types.ts                 - כל הטיפוסים (Lesson, Exercise, Progress...)
-    lessons/                 - תוכן 8 השיעורים + aggregator
-    progress.ts               - לוגיקת localStorage להתקדמות ורצף ימים
+    lessons/                 - תוכן 8 השיעורים (עברית+אנגלית) + aggregator
+    progress.ts               - לוגיקת localStorage (guest mode)
+    useProgress.ts             - hook מאוחד: DB כשמחוברים, localStorage כשלא
+    streakUtils.ts              - חישוב רצף ימים (משותף לשני המקורות)
+    i18n.tsx                  - תשתית השפות (עברית/אנגלית)
     chatTypes.ts              - טיפוסים לצ'אט
+  auth.ts                     - הגדרת NextAuth (credentials provider)
+prisma/schema.prisma          - סכמת ה-DB (User, LessonProgress)
 ```
 
 ## להרחבה עתידית (רעיונות)
 
 - להוסיף עוד שיעורים (פשוט ליצור `lesson09.ts` וכו' ולהוסיף ל-`lessons/index.ts`)
-- backend אמיתי / חשבון משתמש, כדי שההתקדמות תעבור בין מכשירים (כרגע רק localStorage)
 - ספיישד-ריפיטישן (spaced repetition) על אוצר המילים שכבר נלמד
 - הקלטת הגייה ובדיקה מול speech-to-text
+- איפוס סיסמה (כרגע אין flow לשכחתי-סיסמה)

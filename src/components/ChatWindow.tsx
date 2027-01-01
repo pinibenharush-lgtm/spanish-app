@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChatMessage, ChatSettings, CHAT_SETTINGS_STORAGE_KEY, LlmProvider } from "@/lib/chatTypes";
-import { loadProgress } from "@/lib/progress";
+import { useProgress } from "@/lib/useProgress";
 import { getUnlockedConceptsUpTo, lessons } from "@/lib/lessons";
 import { useLocale, useT } from "@/lib/i18n";
 import { LocaleToggle } from "./LocaleToggle";
+import { AuthWidget } from "./AuthWidget";
 
 function loadSettings(): ChatSettings | null {
   if (typeof window === "undefined") return null;
@@ -45,9 +46,9 @@ export function ChatWindow() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  const progress = loadProgress();
+  const { progress } = useProgress();
   const completedOrders = lessons
-    .filter((l) => progress.completedLessons[l.id])
+    .filter((l) => progress?.completedLessons[l.id])
     .map((l) => l.order);
   const maxOrder = completedOrders.length > 0 ? Math.max(...completedOrders) : 0;
   const unlockedConcepts =
@@ -100,6 +101,7 @@ export function ChatWindow() {
         </div>
         <div className="flex items-center gap-2">
           <LocaleToggle />
+          <AuthWidget />
           <button
             onClick={() => setShowSettings(true)}
             className="text-sm text-slate-400 hover:text-slate-100 underline whitespace-nowrap"

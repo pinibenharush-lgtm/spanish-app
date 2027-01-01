@@ -1,25 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { lessons } from "@/lib/lessons";
-import { loadProgress } from "@/lib/progress";
-import { ProgressState } from "@/lib/types";
 import { useLocale, useT } from "@/lib/i18n";
+import { useProgress } from "@/lib/useProgress";
 import { LocaleToggle } from "./LocaleToggle";
+import { AuthWidget } from "./AuthWidget";
 
 export function Dashboard() {
   const { locale } = useLocale();
   const t = useT();
-  const [progress, setProgress] = useState<ProgressState | null>(null);
+  const { progress, loading, isSignedIn } = useProgress();
 
-  useEffect(() => {
-    // Read from localStorage only after mount (client-only data, avoids SSR hydration mismatch).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setProgress(loadProgress());
-  }, []);
-
-  if (!progress) {
+  if (loading || !progress) {
     return <div className="max-w-2xl mx-auto py-16 text-center text-slate-500">{t.loading}</div>;
   }
 
@@ -34,8 +27,19 @@ export function Dashboard() {
           <h1 className="text-3xl font-bold text-slate-50 mb-1">{t.greeting}</h1>
           <p className="text-slate-400">{t.tagline}</p>
         </div>
-        <LocaleToggle />
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex items-center gap-2">
+            <LocaleToggle />
+            <AuthWidget />
+          </div>
+        </div>
       </header>
+
+      {!isSignedIn && (
+        <p className="text-xs text-amber-300 bg-amber-950/30 border border-amber-900/50 rounded-lg px-3 py-2 mb-6">
+          {t.guestModeNote}
+        </p>
+      )}
 
       <div className="grid grid-cols-3 gap-3 mb-8">
         <StatCard label={t.streak} value={`${progress.currentStreak} 🔥`} />

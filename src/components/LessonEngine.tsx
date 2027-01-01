@@ -4,14 +4,16 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lesson } from "@/lib/types";
 import { ExerciseCard } from "./ExerciseCard";
-import { recordLessonCompletion } from "@/lib/progress";
+import { useProgress } from "@/lib/useProgress";
 import { useLocale, useT } from "@/lib/i18n";
 import { LocaleToggle } from "./LocaleToggle";
+import { AuthWidget } from "./AuthWidget";
 
 export function LessonEngine({ lesson }: { lesson: Lesson }) {
   const router = useRouter();
   const { locale } = useLocale();
   const t = useT();
+  const { recordCompletion } = useProgress();
   const [sectionIndex, setSectionIndex] = useState(0);
   const [done, setDone] = useState(false);
   const [gradedResults, setGradedResults] = useState<boolean[]>([]);
@@ -28,12 +30,12 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
     setGradedResults((prev) => [...prev, correct]);
   }
 
-  function finishLesson() {
+  async function finishLesson() {
     const score =
       gradedResults.length > 0
         ? gradedResults.filter(Boolean).length / gradedResults.length
         : 1;
-    recordLessonCompletion(lesson.id, score);
+    await recordCompletion(lesson.id, score);
     setDone(true);
   }
 
@@ -74,8 +76,9 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
 
   return (
     <div className="max-w-2xl mx-auto py-8 px-4">
-      <div className="flex justify-end mb-2">
+      <div className="flex justify-end items-center gap-2 mb-2">
         <LocaleToggle />
+        <AuthWidget />
       </div>
       <div className="mb-6">
         <div className="flex justify-between text-xs text-slate-400 mb-1">
