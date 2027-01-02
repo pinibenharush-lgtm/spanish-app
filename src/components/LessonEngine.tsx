@@ -8,6 +8,7 @@ import { useProgress } from "@/lib/useProgress";
 import { useLocale, useT } from "@/lib/i18n";
 import { LocaleToggle } from "./LocaleToggle";
 import { AuthWidget } from "./AuthWidget";
+import { SpeakButton } from "./SpeakButton";
 
 export function LessonEngine({ lesson }: { lesson: Lesson }) {
   const router = useRouter();
@@ -116,6 +117,23 @@ export function LessonEngine({ lesson }: { lesson: Lesson }) {
             {p}
           </p>
         ))}
+        {section.listenWords && section.listenWords.length > 0 && (
+          <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 mb-4">
+            <p className="text-xs text-slate-400 mb-2">{t.listenAndRepeat}</p>
+            <div className="flex flex-wrap gap-2">
+              {section.listenWords.map((word) => (
+                <div
+                  key={word}
+                  dir="ltr"
+                  className="flex items-center gap-1 rounded-full border border-slate-700 bg-slate-950 pl-1 pr-3 py-1"
+                >
+                  <SpeakButton text={word} />
+                  <span className="text-sm text-slate-200">{word}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {section.exercises.map((ex) => (
           <ExerciseCard key={ex.id} exercise={ex} onGraded={handleGraded} />
         ))}

@@ -54,6 +54,9 @@ export interface LessonSection {
   heading: LocalizedText;
   body: LocalizedTextArray; // parallel arrays of paragraphs, one per locale
   exercises: Exercise[];
+  // Optional Spanish words/phrases for "listen and repeat" practice (🔊 button per word).
+  // Plain Spanish, not localized - same words regardless of UI language.
+  listenWords?: string[];
 }
 
 export interface Lesson {
