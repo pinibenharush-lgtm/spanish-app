@@ -77,7 +77,7 @@ export function ExerciseCard({
                 >
                   {opt}
                 </button>
-                <SpeakButton text={opt} className="mr-1" />
+                {exercise.optionsAreSpanish !== false && <SpeakButton text={opt} className="mr-1" />}
               </div>
             );
           })}

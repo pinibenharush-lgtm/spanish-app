@@ -106,6 +106,7 @@ const lesson01: Lesson = {
           },
           options: ["curiously", "curiosity", "curious person", "to be curious"],
           correctIndex: 0,
+          optionsAreSpanish: false,
           explanation: {
             he: "curiosamente = curiously. זה שילוב של curioso (curious) + ה-mente (-ly), עם הצורה הנקבית curiosa.",
             en: "curiosamente = curiously. This combines curioso (curious) + -mente (-ly), using the feminine form curiosa.",
@@ -135,6 +136,7 @@ const lesson01: Lesson = {
           },
           options: ["delicious", "delicate", "difficult", "different"],
           correctIndex: 0,
+          optionsAreSpanish: false,
           explanation: {
             he: "deliciosa = delicious (בנקבה). אותו דפוס -ous→-oso/-osa כמו famous→famoso, curious→curioso.",
             en: "deliciosa = delicious (feminine form). Same -ous→-oso/-osa pattern as famous→famoso, curious→curioso.",
@@ -168,6 +170,7 @@ const lesson01: Lesson = {
           },
           options: ["like English 'h'", "always silent", "like a guttural sound", "like 'y'"],
           correctIndex: 1,
+          optionsAreSpanish: false,
           explanation: {
             he: "h תמיד שותקת בספרדית - hola נשמע 'אולה', בלי שום h.",
             en: "h is always silent in Spanish - hola sounds like 'OH-lah', no h sound at all.",
@@ -187,6 +190,7 @@ const lesson01: Lesson = {
             "j like 'y', ll guttural",
           ],
           correctIndex: 1,
+          optionsAreSpanish: false,
           explanation: {
             he: "j נהגית גרונית (jamón = 'חאמון'), ll נהגית בדרך כלל כמו 'י' (llamo = 'יאמו').",
             en: "j is guttural (jamón = 'hah-MOHN'), ll usually sounds like 'y' (llamo = 'YAH-mo').",

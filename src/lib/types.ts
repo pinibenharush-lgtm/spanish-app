@@ -11,9 +11,14 @@ export interface MultipleChoiceExercise {
   type: "multiple-choice";
   id: string;
   prompt: LocalizedText; // instructional text, localized
-  options: string[]; // the Spanish answer choices themselves - not localized
+  options: string[]; // the answer choices - usually Spanish, but see optionsAreSpanish below
   correctIndex: number;
   explanation: LocalizedText;
+  // Most exercises' options are plain Spanish, so a 🔊 listen button is shown by default.
+  // Some exercises instead test comprehension with English/Hebrew meaning choices
+  // (e.g. "what does 'curiosamente' mean?" -> "curiously"/"curiosity"/...) - set this to
+  // false for those, so we don't read English/Hebrew text aloud with a Spanish voice.
+  optionsAreSpanish?: boolean;
 }
 
 export interface FillBlankExercise {

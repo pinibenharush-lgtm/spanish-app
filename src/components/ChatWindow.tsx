@@ -9,6 +9,7 @@ import { useLocale, useT } from "@/lib/i18n";
 import { LocaleToggle } from "./LocaleToggle";
 import { AuthWidget } from "./AuthWidget";
 import { SpeakButton } from "./SpeakButton";
+import { MicButton } from "./MicButton";
 
 function loadSettings(): ChatSettings | null {
   if (typeof window === "undefined") return null;
@@ -127,7 +128,11 @@ export function ChatWindow() {
             dir="auto"
           >
             <span className="flex-1">{m.content}</span>
-            {m.role === "assistant" && <SpeakButton text={m.content} className="shrink-0" />}
+            {m.role === "assistant" && (
+              // The AI's reply mixes Spanish with a (translation in parentheses) - SpeakButton
+              // strips those parentheticals itself, so it reads only the Spanish part aloud.
+              <SpeakButton text={m.content} className="shrink-0" />
+            )}
           </div>
         ))}
         {loading && (
@@ -152,6 +157,10 @@ export function ChatWindow() {
           placeholder={settings?.apiKey ? t.chatPlaceholderReady : t.chatPlaceholderNoKey}
           disabled={!settings?.apiKey}
           className="flex-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-100 px-4 py-2.5 text-sm placeholder:text-slate-600 disabled:opacity-50"
+        />
+        <MicButton
+          disabled={!settings?.apiKey}
+          onResult={(transcript) => setInput((prev) => (prev ? `${prev} ${transcript}` : transcript))}
         />
         <button
           onClick={sendMessage}
