@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Exercise } from "@/lib/types";
 import { useLocale, useT } from "@/lib/i18n";
+import { SpeakButton } from "./SpeakButton";
 
 function normalize(s: string): string {
   return s
@@ -64,18 +65,20 @@ export function ExerciseCard({
               else if (isSelected) style = "border-rose-600 bg-rose-950/40 text-rose-200";
             }
             return (
-              <button
-                key={i}
-                dir="ltr"
-                disabled={selected !== null}
-                onClick={() => {
-                  setSelected(i);
-                  onGraded?.(i === exercise.correctIndex);
-                }}
-                className={`text-left rounded-lg border px-3 py-2 text-sm transition ${style}`}
-              >
-                {opt}
-              </button>
+              <div key={i} className={`flex items-center gap-1 rounded-lg border transition ${style}`}>
+                <button
+                  dir="ltr"
+                  disabled={selected !== null}
+                  onClick={() => {
+                    setSelected(i);
+                    onGraded?.(i === exercise.correctIndex);
+                  }}
+                  className="flex-1 text-left px-3 py-2 text-sm"
+                >
+                  {opt}
+                </button>
+                <SpeakButton text={opt} className="mr-1" />
+              </div>
             );
           })}
         </div>
@@ -105,13 +108,20 @@ export function ExerciseCard({
     );
     return (
       <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 my-3">
-        <p className="font-medium text-slate-100 mb-3" dir="ltr">
-          {exercise.sentenceParts[0]}
-          <span className="inline-block border-b-2 border-slate-500 mx-1 min-w-[4rem] text-center">
-            {submittedText ? textAnswer || "…" : "____"}
-          </span>
-          {exercise.sentenceParts[1]}
-        </p>
+        <div className="flex items-start gap-1 mb-3">
+          <p className="font-medium text-slate-100 flex-1" dir="ltr">
+            {exercise.sentenceParts[0]}
+            <span className="inline-block border-b-2 border-slate-500 mx-1 min-w-[4rem] text-center">
+              {submittedText ? textAnswer || "…" : "____"}
+            </span>
+            {exercise.sentenceParts[1]}
+          </p>
+          {submittedText && (
+            <SpeakButton
+              text={`${exercise.sentenceParts[0]} ${exercise.acceptableAnswers[0]} ${exercise.sentenceParts[1]}`}
+            />
+          )}
+        </div>
         <p className="text-sm text-slate-400 mb-2">{exercise.prompt[locale]}</p>
         {!submittedText ? (
           <div className="flex gap-2">
@@ -173,9 +183,12 @@ export function ExerciseCard({
             <span className="font-medium text-slate-100">{t.yourAnswer} </span>
             {productionText || "(—)"}
           </div>
-          <div className="rounded-lg bg-emerald-950/40 p-3 text-sm text-emerald-200" dir="ltr">
-            <span className="font-medium">{t.example} </span>
-            {exercise.sampleAnswers.join(" / ")}
+          <div className="rounded-lg bg-emerald-950/40 p-3 text-sm text-emerald-200 flex items-start gap-1" dir="ltr">
+            <p className="flex-1">
+              <span className="font-medium">{t.example} </span>
+              {exercise.sampleAnswers.join(" / ")}
+            </p>
+            <SpeakButton text={exercise.sampleAnswers[0]} />
           </div>
           <ul className="text-sm text-slate-400 list-disc pr-5">
             {exercise.checklistHints.map((h, i) => (
