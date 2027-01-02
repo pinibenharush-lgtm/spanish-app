@@ -30,22 +30,22 @@ npm run dev
 האפליקציה תרוץ בכתובת http://localhost:3000. ללא הגדרת DB (ראה למטה) האפליקציה
 עדיין עובדת במצב guest (localStorage) - חשבונות משתמש פשוט לא יעבדו עד שתחבר DB.
 
-## הגדרת חשבונות משתמש (Vercel Postgres / Neon)
+## הגדרת חשבונות משתמש (Neon Postgres)
 
 כדי שההרשמה/התחברות יעבדו (ב-production או מקומית), צריך Postgres מחובר:
 
-1. **ב-Vercel**: בדף הפרויקט → Storage → Create Database → Postgres (מופעל ע"י Neon).
-   זה מוסיף אוטומטית את משתני הסביבה `POSTGRES_PRISMA_URL` ו-`POSTGRES_URL_NON_POOLING`
-   לפרויקט.
+1. **ב-Vercel**: בדף הפרויקט → Storage → Create Database → Neon (Postgres).
+   זה מוסיף אוטומטית את משתני הסביבה `DATABASE_URL` ו-`DATABASE_URL_UNPOOLED` לפרויקט
+   ומחבר אותו ישירות (אין צורך להעתיק כלום ידנית).
 2. **AUTH_SECRET**: צור מחרוזת אקראית (לדוגמה `openssl rand -base64 32`) והוסף אותה
    כמשתנה סביבה בשם `AUTH_SECRET` בהגדרות הפרויקט ב-Vercel (Settings → Environment
    Variables). בלעדיה ה-sessions לא יעבדו.
 3. לאחר שהמשתנים מוגדרים, עשה **Redeploy** לפרויקט (משתני סביבה חדשים לא חלים על
    deployment שכבר רץ).
 4. הסכמה (`prisma/schema.prisma`) נוצרת אוטומטית בזמן ה-build (`npm run build` מריץ
-   קודם `prisma generate`, אבל עדיין צריך ליצור את הטבלאות עצמן ב-DB בפעם הראשונה -
-   הדרך הכי פשוטה היא להריץ פעם אחת מקומית, עם `.env.local` שמצביע ל-DB של Vercel
-   (מעתיקים את הערכים מ-Vercel → Storage → הפרויקט שלך → `.env.local` tab):
+   קודם `prisma generate`), אבל עדיין צריך ליצור את הטבלאות עצמן ב-DB בפעם הראשונה -
+   הדרך הכי פשוטה היא להריץ פעם אחת מקומית, עם `.env.local` שמצביע ל-DB
+   (מעתיקים את הערכים מ-Vercel → Storage → ה-DB שלך → לשונית `.env.local`):
    ```bash
    npx prisma db push
    ```
