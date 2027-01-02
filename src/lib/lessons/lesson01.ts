@@ -58,12 +58,12 @@ const lesson01: Lesson = {
         he: [
           "-ty (באנגלית) → -dad (בספרדית): city → ciudad, university → universidad, reality → realidad.",
           "-ous → -oso/-osa: famous → famoso, curious → curioso, delicious → delicioso.",
-          "-ly → -mente: rapidly → rápidamente, easily → fácilmente, normally → normalmente. (שימו לב: באנגלית זה מתווסף לתואר, בספרדית גם - לצורת הנקבה של התואר).",
+          "-ly → -mente: rapidly → rápidamente, exactly → exactamente, normally → normalmente. (שימו לב: באנגלית זה מתווסף לתואר, בספרדית גם - לצורת הנקבה של התואר).",
         ],
         en: [
           "-ty (English) → -dad (Spanish): city → ciudad, university → universidad, reality → realidad.",
           "-ous → -oso/-osa: famous → famoso, curious → curioso, delicious → delicioso.",
-          "-ly → -mente: rapidly → rápidamente, easily → fácilmente, normally → normalmente. (Note: in English this attaches to the adjective; in Spanish too - to the feminine form of the adjective.)",
+          "-ly → -mente: rapidly → rápidamente, exactly → exactamente, normally → normalmente. (Note: in English this attaches to the adjective; in Spanish too - to the feminine form of the adjective.)",
         ],
       },
       exercises: [
