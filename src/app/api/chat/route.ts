@@ -100,9 +100,9 @@ export async function POST(req: NextRequest) {
   try {
     let reply: string;
     if (provider === "openai") {
-      reply = await callOpenAI(apiKey, model || "gpt-4o-mini", system, messages);
+      reply = await callOpenAI(apiKey, model || "gpt-6-luna", system, messages);
     } else {
-      reply = await callAnthropic(apiKey, model || "claude-3-5-haiku-20241022", system, messages);
+      reply = await callAnthropic(apiKey, model || "claude-haiku-4-5", system, messages);
     }
     return NextResponse.json({ reply });
   } catch (err) {
