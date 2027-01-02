@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ChatMessage, ChatSettings, CHAT_SETTINGS_STORAGE_KEY, LlmProvider } from "@/lib/chatTypes";
 import { useProgress } from "@/lib/useProgress";
 import { getUnlockedConceptsUpTo, lessons } from "@/lib/lessons";
+import { availableScenarios, getScenarioById, Scenario } from "@/lib/scenarios";
+import { splitHint, spanishOnly, isSceneComplete } from "@/lib/chatText";
 import { useLocale, useT } from "@/lib/i18n";
 import { LocaleToggle } from "./LocaleToggle";
 import { AuthWidget } from "./AuthWidget";
@@ -25,11 +27,23 @@ function saveSettings(settings: ChatSettings) {
   window.localStorage.setItem(CHAT_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
 }
 
+// A hidden kickoff message: tells the AI to speak first with its opening line. Kept in
+// the history sent to the API (Anthropic requires the conversation to start with a
+// user turn) but filtered out of what's actually rendered.
+const SCENARIO_START: ChatMessage = {
+  role: "user",
+  content: "(Begin the roleplay now with your opening line.)",
+  hidden: true,
+};
+
 export function ChatWindow() {
   const { locale } = useLocale();
   const t = useT();
   const [settings, setSettings] = useState<ChatSettings | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [view, setView] = useState<"picker" | "chat">("picker");
+  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
+  const [sceneDone, setSceneDone] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -57,6 +71,56 @@ export function ChatWindow() {
     maxOrder > 0
       ? getUnlockedConceptsUpTo(maxOrder)
       : ["absolute beginner - no grammar unlocked yet, keep it extremely simple"];
+  const unlocked = availableScenarios(maxOrder);
+  const activeScenario: Scenario | undefined = activeScenarioId ? getScenarioById(activeScenarioId) : undefined;
+
+  async function callChatApi(body: object) {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Server error");
+    return data.reply as string;
+  }
+
+  async function startScenario(id: string) {
+    setActiveScenarioId(id);
+    setSceneDone(false);
+    setMessages([]);
+    setError(null);
+    setView("chat");
+    if (!settings?.apiKey) {
+      setShowSettings(true);
+      return;
+    }
+    setLoading(true);
+    try {
+      const reply = await callChatApi({
+        provider: settings.provider,
+        apiKey: settings.apiKey,
+        messages: [SCENARIO_START],
+        unlockedConcepts,
+        glossLocale: locale,
+        scenarioId: id,
+      });
+      setMessages([SCENARIO_START, { role: "assistant", content: reply }]);
+      if (isSceneComplete(reply)) setSceneDone(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function startFreeChat() {
+    setActiveScenarioId(null);
+    setSceneDone(false);
+    setMessages([]);
+    setError(null);
+    setView("chat");
+  }
 
   async function sendMessage() {
     if (!input.trim() || !settings?.apiKey || loading) return;
@@ -68,26 +132,24 @@ export function ChatWindow() {
     setError(null);
 
     try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          provider: settings.provider,
-          apiKey: settings.apiKey,
-          messages: newMessages,
-          unlockedConcepts,
-          glossLocale: locale,
-        }),
+      const reply = await callChatApi({
+        provider: settings.provider,
+        apiKey: settings.apiKey,
+        messages: newMessages,
+        unlockedConcepts,
+        glossLocale: locale,
+        scenarioId: activeScenarioId ?? undefined,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Server error");
-      setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
+      setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
+      if (isSceneComplete(reply)) setSceneDone(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
   }
+
+  const visibleMessages = messages.filter((m) => !m.hidden);
 
   return (
     <div className="max-w-2xl mx-auto py-6 px-4 flex flex-col h-[calc(100vh-2rem)]">
@@ -113,63 +175,135 @@ export function ChatWindow() {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-3 mb-4">
-        {messages.length === 0 && (
-          <p className="text-slate-500 text-sm text-center py-10">{t.emptyChatHint}</p>
-        )}
-        {messages.map((m, i) => (
-          <div
-            key={i}
-            className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm flex items-start gap-1 ${
-              m.role === "user"
-                ? "ml-auto bg-slate-50 text-slate-900"
-                : "mr-auto bg-slate-800 text-slate-100"
-            }`}
-            dir="auto"
+      {view === "picker" ? (
+        <div className="flex-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-4">
+          <h2 className="text-sm font-semibold text-slate-200 mb-3">{t.scenarioPickerTitle}</h2>
+          <div className="space-y-2 mb-4">
+            {unlocked.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => startScenario(s.id)}
+                className="w-full text-left rounded-xl border border-slate-700 bg-slate-950 hover:border-emerald-600 hover:bg-emerald-950/20 transition p-3"
+              >
+                <p className="text-sm font-medium text-slate-100">{s.title[locale]}</p>
+                <p className="text-xs text-slate-400 mt-0.5">{s.goal[locale]}</p>
+              </button>
+            ))}
+          </div>
+          {unlocked.length === 0 && <p className="text-xs text-slate-500 mb-4">{t.scenarioLockedHint}</p>}
+          <button
+            onClick={startFreeChat}
+            className="text-sm text-slate-400 hover:text-slate-100 underline"
           >
-            <span className="flex-1">{m.content}</span>
-            {m.role === "assistant" && (
-              // The AI's reply mixes Spanish with a (translation in parentheses) - SpeakButton
-              // strips those parentheticals itself, so it reads only the Spanish part aloud.
-              <SpeakButton text={m.content} className="shrink-0" />
-            )}
-          </div>
-        ))}
-        {loading && (
-          <div className="mr-auto bg-slate-800 text-slate-400 rounded-2xl px-4 py-2 text-sm">
-            {t.writing}
-          </div>
-        )}
-        {error && (
-          <div className="mx-auto bg-rose-950/40 text-rose-300 rounded-xl px-4 py-2 text-sm">
-            {error}
-          </div>
-        )}
-        <div ref={bottomRef} />
-      </div>
+            {t.freeChatOption}
+          </button>
+        </div>
+      ) : (
+        <>
+          {activeScenario && (
+            <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 mb-3">
+              <div>
+                <p className="text-sm font-medium text-slate-100">{activeScenario.title[locale]}</p>
+                <p className="text-xs text-slate-400">
+                  <span className="text-slate-500">{t.scenarioGoalLabel}</span> {activeScenario.goal[locale]}
+                </p>
+              </div>
+              <button
+                onClick={() => setView("picker")}
+                className="shrink-0 text-xs text-slate-400 hover:text-slate-100 underline whitespace-nowrap"
+              >
+                {t.changeScenario}
+              </button>
+            </div>
+          )}
+          {!activeScenario && (
+            <div className="flex justify-end mb-3">
+              <button
+                onClick={() => setView("picker")}
+                className="text-xs text-slate-400 hover:text-slate-100 underline whitespace-nowrap"
+              >
+                {t.changeScenario}
+              </button>
+            </div>
+          )}
 
-      <div className="flex gap-2">
-        <input
-          dir="auto"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          placeholder={settings?.apiKey ? t.chatPlaceholderReady : t.chatPlaceholderNoKey}
-          disabled={!settings?.apiKey}
-          className="flex-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-100 px-4 py-2.5 text-sm placeholder:text-slate-600 disabled:opacity-50"
-        />
-        <MicButton
-          disabled={!settings?.apiKey}
-          onResult={(transcript) => setInput((prev) => (prev ? `${prev} ${transcript}` : transcript))}
-        />
-        <button
-          onClick={sendMessage}
-          disabled={!settings?.apiKey || loading}
-          className="rounded-lg bg-slate-50 text-slate-900 px-5 py-2.5 text-sm font-medium hover:bg-slate-200 disabled:opacity-50"
-        >
-          {t.send}
-        </button>
-      </div>
+          <div className="flex-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-3 mb-4">
+            {visibleMessages.length === 0 && !loading && (
+              <p className="text-slate-500 text-sm text-center py-10">{t.emptyChatHint}</p>
+            )}
+            {visibleMessages.map((m, i) => {
+              const { main, hint } = m.role === "assistant" ? splitHint(m.content) : { main: m.content, hint: null };
+              return (
+                <div key={i} className={`max-w-[80%] ${m.role === "user" ? "ml-auto" : "mr-auto"}`}>
+                  <div
+                    className={`rounded-2xl px-4 py-2 text-sm flex items-start gap-1 ${
+                      m.role === "user" ? "bg-slate-50 text-slate-900" : "bg-slate-800 text-slate-100"
+                    }`}
+                    dir="auto"
+                  >
+                    <span className="flex-1">{main}</span>
+                    {m.role === "assistant" && <SpeakButton text={main} className="shrink-0" />}
+                  </div>
+                  {hint && (
+                    <div
+                      dir="ltr"
+                      className="mt-1 flex items-center gap-1.5 rounded-xl border border-emerald-900 bg-emerald-950/30 px-3 py-1.5 text-xs"
+                    >
+                      <span className="text-emerald-500 shrink-0">{t.hintLabel}</span>
+                      <span className="text-emerald-200 flex-1">{hint}</span>
+                      <SpeakButton text={hint} />
+                      <button
+                        type="button"
+                        onClick={() => setInput(spanishOnly(hint))}
+                        className="shrink-0 text-emerald-400 hover:text-emerald-200 underline whitespace-nowrap"
+                      >
+                        {t.useHint}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            {loading && (
+              <div className="mr-auto bg-slate-800 text-slate-400 rounded-2xl px-4 py-2 text-sm">
+                {t.writing}
+              </div>
+            )}
+            {sceneDone && (
+              <p className="text-center text-sm text-emerald-400 py-2">{t.scenarioComplete}</p>
+            )}
+            {error && (
+              <div className="mx-auto bg-rose-950/40 text-rose-300 rounded-xl px-4 py-2 text-sm">
+                {error}
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+
+          <div className="flex gap-2">
+            <input
+              dir="auto"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+              placeholder={settings?.apiKey ? t.chatPlaceholderReady : t.chatPlaceholderNoKey}
+              disabled={!settings?.apiKey}
+              className="flex-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-100 px-4 py-2.5 text-sm placeholder:text-slate-600 disabled:opacity-50"
+            />
+            <MicButton
+              disabled={!settings?.apiKey}
+              onResult={(transcript) => setInput((prev) => (prev ? `${prev} ${transcript}` : transcript))}
+            />
+            <button
+              onClick={sendMessage}
+              disabled={!settings?.apiKey || loading}
+              className="rounded-lg bg-slate-50 text-slate-900 px-5 py-2.5 text-sm font-medium hover:bg-slate-200 disabled:opacity-50"
+            >
+              {t.send}
+            </button>
+          </div>
+        </>
+      )}
 
       {showSettings && (
         <SettingsModal

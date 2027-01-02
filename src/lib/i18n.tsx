@@ -117,6 +117,16 @@ export const ui = {
     chatPlaceholderNoKey: "קודם הגדר API key למעלה",
     send: "שלח",
     back: "← חזרה",
+    // guided scenarios
+    scenarioPickerTitle: "בחר/י תרגיל שיחה מודרך",
+    scenarioGoalLabel: "המשימה שלך:",
+    scenarioLockedHint: "סיימו שיעור 2 כדי לפתוח תרגולי שיחה מודרכים. אפשר גם לדבר חופשי כבר עכשיו.",
+    changeScenario: "תרחיש אחר",
+    freeChatOption: "שיחה חופשית (בלי תסריט)",
+    hintLabel: "אפשר לענות:",
+    useHint: "השתמש",
+    scenarioComplete: "🎉 סיימת את התרחיש! אפשר לבחור תרחיש אחר או להמשיך לדבר חופשי.",
+    startingScenario: "מתחיל...",
     // settings modal
     aiSettingsTitle: "הגדרות AI",
     aiSettingsBody:
@@ -194,6 +204,16 @@ export const ui = {
     chatPlaceholderNoKey: "Set your API key above first",
     send: "Send",
     back: "← Back",
+    // guided scenarios
+    scenarioPickerTitle: "Choose a guided practice scenario",
+    scenarioGoalLabel: "Your goal:",
+    scenarioLockedHint: "Finish lesson 2 to unlock guided practice scenarios. You can still chat freely now.",
+    changeScenario: "Change scenario",
+    freeChatOption: "Free chat (no script)",
+    hintLabel: "You could say:",
+    useHint: "Use",
+    scenarioComplete: "🎉 Scene complete! Pick another scenario or keep chatting freely.",
+    startingScenario: "Starting...",
     // settings modal
     aiSettingsTitle: "AI settings",
     aiSettingsBody:
